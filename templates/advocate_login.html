@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Advocate Login{% endblock title %}
+
+{% block content %}
+<div class="flex justify-center items-center py-12 min-h-[80vh]">
+    <!-- Login Card -->
+    <div class="relative bg-[#161b22] p-8 md:p-10 rounded-xl shadow-2xl w-full max-w-md 
+                border border-[#30363d] overflow-hidden">
+        
+        <!-- Green Accent Header Bar -->
+        <div class="absolute top-0 left-0 right-0 h-2 bg-[#10b981] rounded-t-xl"></div>
+        
+        <h2 class="text-3xl font-extrabold text-center mb-6 text-white pt-4">⚖️ Advocate Portal</h2>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="mb-4 space-y-2">
+                {% for category, message in messages %}
+                    <li class="p-3 rounded-lg text-sm border 
+                                {% if category == 'error' or category == 'danger' %}bg-red-900/50 text-red-300 border-red-600{% else %}bg-green-900/50 text-green-300 border-green-600{% endif %}">
+                        {{ message }}
+                    </li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('advocate_login') }}" class="space-y-6">
+            
+            <!-- Username/Email Field -->
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-400 mb-1">Email Address:</label>
+                <input type="text" id="username" name="username" required 
+                        placeholder="Enter your email address" 
+                        autocomplete="username"
+                        class="w-full p-3 rounded-lg bg-[#0d1117] text-white border border-[#30363d] 
+                                focus:outline-none focus:ring-2 focus:ring-[#10b981] transition duration-150">
+            </div>
+
+            <!-- Password Field -->
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-400 mb-1">Password:</label>
+                <input type="password" id="password" name="password" required 
+                        placeholder="Enter your password" 
+                        autocomplete="current-password"
+                        class="w-full p-3 rounded-lg bg-[#0d1117] text-white border border-[#30363d] 
+                                focus:outline-none focus:ring-2 focus:ring-[#10b981] transition duration-150">
+                <div class="text-right mt-1">
+                    <a href="#" class="text-sm text-[#10b981] hover:underline">Forgot Password?</a>
+                </div>
+            </div>
+
+            <!-- Login Button -->
+            <button type="submit" 
+                    class="w-full bg-[#10b981] hover:bg-green-700 text-white font-semibold py-3 rounded-lg 
+                            transition duration-200 ease-in-out transform hover:scale-[1.005] shadow-lg shadow-[#10b981]/30
+                            focus:outline-none focus:ring-4 focus:ring-[#10b981] focus:ring-opacity-50 mt-4">
+                <span class="flex items-center justify-center">
+                    🔐 Advocate Login
+                </span>
+            </button>
+        </form>
+
+        <!-- Registration Link -->
+        <p class="text-center text-sm mt-6">
+            <span class="text-gray-400">Not registered yet?</span>
+            <a href="{{ url_for('advocate_register') }}" class="text-[#10b981] hover:text-green-300 font-medium transition duration-150 ml-1">
+                Register as Advocate
+            </a>
+        </p>
+
+        <!-- Demo Account Info -->
+        <div class="mt-4 p-3 bg-[#1e293b] rounded-lg border border-[#30363d] text-center">
+            <p class="text-xs text-gray-400">Demo: advocate@example.com / password123</p>
+        </div>
+    </div>
+</div>
+{% endblock content %}

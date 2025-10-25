@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Successful - LegalMate{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-[70vh] px-4 py-10">
+    
+    <!-- Success Card -->
+    <div class="bg-[#161b22] p-8 md:p-12 rounded-xl shadow-2xl max-w-lg w-full text-center border border-[#10b981]/50 transform transition duration-500 hover:scale-[1.01]">
+        
+        <!-- Success Icon and Title -->
+        <div class="text-[#10b981] mb-6">
+            <div class="w-24 h-24 bg-[#10b981]/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="text-5xl">✓</span>
+            </div>
+            <h2 class="text-4xl font-extrabold text-[#10b981] mt-3 mb-4">
+                Payment Successful!
+            </h2>
+        </div>
+        
+        <!-- Payment Details -->
+        <p class="text-xl text-gray-200 mb-2">
+            Your payment of <strong class="text-white">₹{{ amount }}</strong> has been successfully processed.
+        </p>
+        <p class="text-md text-gray-400 mb-8">
+            A confirmation email has been sent to your registered address.
+        </p>
+
+        <!-- Additional Information -->
+        <div class="bg-[#0d1117] p-4 rounded-lg border border-[#30363d] mb-6 text-left">
+            <h4 class="text-lg font-semibold text-white mb-2">Payment Details</h4>
+            <div class="space-y-2 text-sm text-gray-300">
+                <div class="flex justify-between">
+                    <span>Transaction ID:</span>
+                    <span class="text-white font-mono">TX{{ "%08d" | format(range(10000000, 99999999) | random ) }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Date:</span>
+                    <span class="text-white">{{ now.strftime('%Y-%m-%d %H:%M') if now else 'N/A' }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Status:</span>
+                    <span class="text-[#10b981] font-bold">Completed</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Button -->
+        <a href="{{ url_for('user_dashboard') }}" 
+           class="inline-block bg-[#3b82f6] hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-full text-lg transition duration-300 transform hover:scale-105 shadow-md shadow-[#3b82f6]/30">
+            Back to Dashboard
+        </a>
+
+        <!-- Additional Options -->
+        <div class="mt-6 space-y-3">
+            <a href="{{ url_for('user_bookings') }}" class="block text-[#10b981] hover:text-green-400 transition duration-200">
+                View Your Bookings
+            </a>
+            <a href="#" class="block text-gray-400 hover:text-gray-300 transition duration-200 text-sm">
+                Download Receipt
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

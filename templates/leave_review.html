@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Leave Review - LegalMate{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-[70vh] px-4 py-10">
+    
+    <!-- Review Card -->
+    <div class="bg-[#161b22] p-8 md:p-10 rounded-xl shadow-2xl max-w-xl w-full border border-[#30363d]">
+        <h2 class="text-3xl font-bold text-[#3b82f6] mb-2 text-center">Leave a Review</h2>
+        
+        <p class="text-center text-lg text-gray-400 mb-6">
+            Reviewing Advocate: <strong class="text-white">{{ advocate_name }}</strong>
+        </p>
+
+        <form method="POST" class="space-y-6">
+            <input type="hidden" name="advocate_id" value="{{ advocate_id }}">
+            
+            <!-- Rating Group -->
+            <div class="form-group">
+                <label class="block text-lg font-medium text-gray-300 mb-2">Rating</label>
+                
+                <!-- Star Rating Input -->
+                <div class="flex justify-center space-x-2 text-4xl mb-4" id="rating-stars">
+                    {% for i in range(1, 6) %}
+                        <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" class="hidden" 
+                               {% if i == 5 %}checked{% endif %}>
+                        <label for="star{{ i }}" class="cursor-pointer text-gray-600 hover:text-yellow-400 transition-colors duration-200 star-label">
+                            ⭐
+                        </label>
+                    {% endfor %}
+                </div>
+                
+                <p id="rating-label" class="text-center mt-2 text-sm font-medium text-green-500">5 Stars - Excellent</p>
+            </div>
+            
+            <!-- Review Textarea -->
+            <div class="form-group">
+                <label for="review" class="block text-lg font-medium text-gray-300 mb-2">Your Review (Optional):</label>
+                <textarea id="review" name="review" rows="5" 
+                          class="w-full p-4 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200" 
+                          placeholder="Share your experience with this advocate..."></textarea>
+            </div>
+            
+            <!-- Submit Button -->
+            <button type="submit" 
+                    class="w-full bg-[#10b981] hover:bg-green-700 text-white font-bold py-3 rounded-lg text-xl transition duration-300 transform hover:scale-[1.01] shadow-lg shadow-[#10b981]/30">
+                Submit Review
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const starLabels = document.querySelectorAll('.star-label');
+        const ratingLabel = document.getElementById('rating-label');
+        
+        const ratingDescriptions = {
+            '1': '1 Star - Poor',
+            '2': '2 Stars - Fair', 
+            '3': '3 Stars - Good',
+            '4': '4 Stars - Very Good',
+            '5': '5 Stars - Excellent'
+        };
+
+        const ratingColors = {
+            '1': 'text-red-500',
+            '2': 'text-orange-500',
+            '3': 'text-yellow-500', 
+            '4': 'text-lime-500',
+            '5': 'text-green-500'
+        };
+
+        function updateRatingDisplay(selectedValue) {
+            // Update all stars
+            starLabels.forEach((label, index) => {
+                const starValue = index + 1;
+                if (starValue <= selectedValue) {
+                    label.classList.remove('text-gray-600');
+                    label.classList.add('text-yellow-400');
+                } else {
+                    label.classList.remove('text-yellow-400');
+                    label.classList.add('text-gray-600');
+                }
+            });
+            
+            // Update label
+            ratingLabel.textContent = ratingDescriptions[selectedValue];
+            ratingLabel.className = `text-center mt-2 text-sm font-medium ${ratingColors[selectedValue]}`;
+        }
+
+        // Initialize with default value
+        updateRatingDisplay(5);
+
+        // Add click events to stars
+        starLabels.forEach((label, index) => {
+            label.addEventListener('click', function() {
+                const selectedValue = index + 1;
+                document.querySelector(`#star${selectedValue}`).checked = true;
+                updateRatingDisplay(selectedValue);
+            });
+            
+            // Add hover effects
+            label.addEventListener('mouseenter', function() {
+                const hoverValue = index + 1;
+                starLabels.forEach((star, starIndex) => {
+                    if (starIndex < hoverValue) {
+                        star.classList.add('text-yellow-300');
+                    }
+                });
+            });
+            
+            label.addEventListener('mouseleave', function() {
+                const selectedValue = document.querySelector('input[name="rating"]:checked').value;
+                updateRatingDisplay(selectedValue);
+            });
+        });
+    });
+</script>
+
+<style>
+    .star-label {
+        transition: all 0.2s ease-in-out;
+    }
+    
+    .star-label:hover {
+        transform: scale(1.2);
+    }
+</style>
+{% endblock %}

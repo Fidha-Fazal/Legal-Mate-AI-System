@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmed - LegalMate{% endblock %}
+
+{% block content %}
+<div class="flex justify-center py-16">
+    <!-- Confirmation Card -->
+    <div class="bg-[#161b22] p-8 md:p-12 rounded-xl shadow-2xl w-full max-w-lg border border-[#10b981]/50 text-center">
+        
+        <!-- Success Icon and Message -->
+        <div class="mb-8">
+            <div class="w-20 h-20 bg-[#10b981] rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="text-3xl text-white">✓</span>
+            </div>
+            <h2 class="text-4xl font-extrabold text-[#10b981] mt-4">
+                Booking Confirmed!
+            </h2>
+        </div>
+        
+        <p class="text-xl text-gray-300 mb-8">
+            Your appointment with <strong class="text-white">{{ advocate_name }}</strong> has been successfully scheduled.
+        </p>
+
+        <!-- Appointment Details Box -->
+        <div class="bg-[#0d1117] p-6 rounded-lg border border-[#30363d] text-left inline-block w-full mb-8">
+            <h3 class="text-2xl font-semibold text-white mb-4 border-b border-[#30363d] pb-2">Appointment Details</h3>
+            <div class="space-y-3 text-lg">
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Advocate:</span>
+                    <span class="text-white font-medium">{{ advocate_name }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Date:</span>
+                    <span class="text-white font-medium">{{ booking_date }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Time:</span>
+                    <span class="text-white font-medium">{{ booking_time }}</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-[#30363d]">
+                    <span class="text-gray-400">Status:</span>
+                    <span class="text-[#10b981] font-bold">Confirmed</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Next Steps -->
+        <div class="bg-[#1e293b] p-4 rounded-lg mb-8 text-left">
+            <h4 class="text-lg font-semibold text-white mb-2">What's Next?</h4>
+            <ul class="text-gray-300 space-y-1 text-sm">
+                <li>• You'll receive a confirmation email shortly</li>
+                <li>• The advocate will contact you before the appointment</li>
+                <li>• Prepare any relevant documents for your consultation</li>
+            </ul>
+        </div>
+
+        <!-- Call to Action Buttons -->
+        <div class="mt-6 flex flex-col sm:flex-row justify-center gap-4">
+            <a href="{{ url_for('user_dashboard') }}" 
+               class="bg-[#3b82f6] hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition duration-200 ease-in-out transform hover:scale-[1.05] shadow-lg flex items-center justify-center">
+                📊 Go to Dashboard
+            </a>
+            <a href="{{ url_for('advocates_list') }}" 
+               class="bg-[#30363d] hover:bg-[#444c56] text-gray-200 font-semibold py-3 px-8 rounded-lg transition duration-200 ease-in-out transform hover:scale-[1.05] shadow-lg flex items-center justify-center">
+                👥 Find More Advocates
+            </a>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

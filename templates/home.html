@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}LegalMate - Modern Legal Assistance{% endblock %}
+
+{% block head_extras %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap');
+
+    /* Custom Keyframes for Animations */
+    @keyframes slideInFromTop { 
+        from { transform: translateY(-50px); opacity: 0; } 
+        to { transform: translateY(0); opacity: 1; } 
+    }
+    @keyframes slideInFromBottom { 
+        from { transform: translateY(50px); opacity: 0; } 
+        to { transform: translateY(0); opacity: 1; } 
+    }
+    @keyframes zoomIn { 
+        from { transform: scale(0.8); opacity: 0; } 
+        to { transform: scale(1); opacity: 1; } 
+    }
+    @keyframes ticker { 
+        0% { transform: translate3d(0, 0, 0); } 
+        100% { transform: translate3d(-200%, 0, 0); } 
+    }
+    @keyframes moveIcon1 { 
+        0% { transform: translate(0, 0) rotate(0deg); } 
+        25% { transform: translate(50px, -30px) rotate(90deg); } 
+        50% { transform: translate(100px, 0) rotate(180deg); } 
+        75% { transform: translate(50px, 30px) rotate(270deg); } 
+        100% { transform: translate(0, 0) rotate(360deg); } 
+    }
+    @keyframes moveIcon2 { 
+        0% { transform: translate(0, 0) scale(1); } 
+        50% { transform: translate(-80px, 50px) scale(1.2); } 
+        100% { transform: translate(0, 0) scale(1); } 
+    }
+
+    .moving-icon {
+        position: absolute;
+        opacity: 0.1;
+        filter: grayscale(100%) brightness(0) invert(100%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .moving-text-container {
+        display: inline-block;
+        padding-left: 100%;
+        animation: ticker 30s linear infinite;
+    }
+
+    .animate-move1 {
+        animation: moveIcon1 20s linear infinite;
+    }
+
+    .animate-move2 {
+        animation: moveIcon2 25s linear infinite;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero relative min-h-screen pt-24 md:pt-32 flex flex-col justify-center items-center text-center text-white 
+                bg-gradient-to-br from-[#161b22] to-[#0d1117] border-b-4 border-[#3b82f6] overflow-hidden">
+    
+    <!-- Moving Icons -->
+    <div class="moving-icon w-20 h-20 top-[10%] left-[5%] animate-move1">⚖️</div>
+    <div class="moving-icon w-24 h-24 bottom-[15%] right-[10%] animate-move2" style="animation-delay: 5s;">📜</div>
+    <div class="moving-icon w-16 h-16 top-[30%] right-[20%] animate-move1" style="animation-delay: 10s;">🔍</div>
+    <div class="moving-icon w-20 h-20 bottom-[5%] left-[25%] animate-move2" style="animation-delay: 15s;">⚖️</div>
+
+    <!-- Hero Content -->
+    <div class="hero-content relative z-10 max-w-4xl px-4">
+        <h2 class="font-serif text-5xl sm:text-6xl md:text-7xl mb-6 leading-tight text-[#3b82f6] animate-[slideInFromTop_1s_ease-out_forwards]">
+            Your Trusted Legal Navigator
+        </h2>
+        <p class="text-xl sm:text-2xl max-w-3xl mx-auto mb-10 text-gray-300 opacity-0 animate-[slideInFromBottom_1s_ease-out_0.5s_forwards]">
+            Empowering you with instant legal insights and connecting you to expert advocates, seamlessly.
+        </p>
+        
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            {% if session.get('user_id') or session.get('advocate_id') %}
+                <a href="{{ url_for('advocates_list') }}" 
+                   class="px-8 py-3 bg-[#10b981] hover:bg-green-700 text-white font-bold rounded-full 
+                          transition duration-300 transform hover:scale-105 shadow-lg shadow-[#10b981]/50 text-lg">
+                    Find Advocates
+                </a>
+                <a href="{{ url_for('chatbot_page') if session.get('user_id') else url_for('advocate_dashboard') }}" 
+                   class="px-8 py-3 bg-[#3b82f6] hover:bg-blue-700 text-white font-bold rounded-full 
+                          transition duration-300 transform hover:scale-105 shadow-lg shadow-[#3b82f6]/50 text-lg">
+                    {{ 'Chat with AI' if session.get('user_id') else 'My Dashboard' }}
+                </a>
+            {% else %}
+                <a href="{{ url_for('advocates_list') }}" 
+                   class="px-8 py-3 bg-[#10b981] hover:bg-green-700 text-white font-bold rounded-full 
+                          transition duration-300 transform hover:scale-105 shadow-lg shadow-[#10b981]/50 text-lg">
+                    Find Your Advocate
+                </a>
+                <a href="{{ url_for('register') }}" 
+                   class="px-8 py-3 bg-[#3b82f6] hover:bg-blue-700 text-white font-bold rounded-full 
+                          transition duration-300 transform hover:scale-105 shadow-lg shadow-[#3b82f6]/50 text-lg">
+                    Get Started Free
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Moving Text Section (Ticker) -->
+<div class="moving-text-section bg-[#161b22] text-white py-4 overflow-hidden relative border-t-4 border-b-4 border-[#3b82f6]">
+    <div class="moving-text-container">
+        <span class="moving-text-item text-xl md:text-3xl font-bold text-[#3b82f6] mr-20 tracking-wider whitespace-nowrap">
+            ⭐ Justice Accessible ⭐ Expert Guidance ⭐ Your Rights, Secured ⭐ Transparent Legal Advice ⭐ Connect with Professionals ⭐ Modern Solutions 
+            ⭐ Justice Accessible ⭐ Expert Guidance ⭐ Your Rights, Secured ⭐ Transparent Legal Advice ⭐ Connect with Professionals ⭐ Modern Solutions
+        </span>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="features flex flex-wrap justify-center gap-8 md:gap-12 p-10 md:p-20 bg-[#0d1117]">
+    
+    <!-- Feature Card 1 -->
+    <div class="feature-card bg-[#161b22] p-8 rounded-xl shadow-xl flex-1 max-w-sm transition duration-300 hover:scale-[1.03] border-l-4 border-[#3b82f6] hover:shadow-[#3b82f6]/50">
+        <h3 class="font-serif text-3xl text-[#3b82f6] mb-4">AI-Powered Legal Chat</h3>
+        <p class="text-gray-300 text-lg">
+            Get immediate, reliable answers to your legal queries with our intelligent chatbot, 24/7.
+        </p>
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('chatbot_page') }}" class="mt-4 inline-block text-[#10b981] hover:underline font-semibold">Start Chatting →</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="mt-4 inline-block text-[#10b981] hover:underline font-semibold">Login to Chat →</a>
+        {% endif %}
+    </div>
+
+    <!-- Feature Card 2 -->
+    <div class="feature-card bg-[#161b22] p-8 rounded-xl shadow-xl flex-1 max-w-sm transition duration-300 hover:scale-[1.03] border-l-4 border-[#10b981] hover:shadow-[#10b981]/50">
+        <h3 class="font-serif text-3xl text-[#10b981] mb-4">Connect with Experts</h3>
+        <p class="text-gray-300 text-lg">
+            Browse highly-rated advocates, specialized in various legal fields, and book consultations effortlessly.
+        </p>
+        <a href="{{ url_for('advocates_list') }}" class="mt-4 inline-block text-[#3b82f6] hover:underline font-semibold">Find Experts Now →</a>
+    </div>
+
+    <!-- Feature Card 3 -->
+    <div class="feature-card bg-[#161b22] p-8 rounded-xl shadow-xl flex-1 max-w-sm transition duration-300 hover:scale-[1.03] border-l-4 border-[#3b82f6] hover:shadow-[#3b82f6]/50">
+        <h3 class="font-serif text-3xl text-[#3b82f6] mb-4">Secure & Confidential</h3>
+        <p class="text-gray-300 text-lg">
+            Your privacy is paramount. All interactions and data are protected with industry-leading security measures.
+        </p>
+        <a href="{{ url_for('register') }}" class="mt-4 inline-block text-[#10b981] hover:underline font-semibold">Join Securely →</a>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats bg-[#161b22] py-16 border-t-4 border-[#10b981]">
+    <div class="container mx-auto px-4 text-center">
+        <h3 class="text-4xl font-bold text-white mb-12">Trusted by Legal Community</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            <div class="stat-item">
+                <div class="text-5xl font-bold text-[#3b82f6] mb-2">100+</div>
+                <div class="text-gray-300 text-lg">Expert Advocates</div>
+            </div>
+            <div class="stat-item">
+                <div class="text-5xl font-bold text-[#10b981] mb-2">500+</div>
+                <div class="text-gray-300 text-lg">Legal Queries Answered</div>
+            </div>
+            <div class="stat-item">
+                <div class="text-5xl font-bold text-[#3b82f6] mb-2">24/7</div>
+                <div class="text-gray-300 text-lg">AI Support Available</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

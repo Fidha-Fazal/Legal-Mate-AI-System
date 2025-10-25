@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Advocate Profile{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto mt-10 bg-[#161b22] p-8 rounded-xl shadow-lg">
+    <h2 class="text-2xl font-bold text-white mb-6">Edit Profile</h2>
+    <form method="POST" action="{{ url_for('update_advocate_profile') }}">
+        <div class="mb-4">
+            <label class="block text-gray-300 mb-2">Name</label>
+            <input type="text" name="name" value="{{ advocate.name }}" class="w-full p-2 rounded" required>
+        </div>
+        <div class="mb-4">
+            <label class="block text-gray-300 mb-2">Specialization</label>
+            <input type="text" name="specialization" value="{{ advocate.specialization }}" class="w-full p-2 rounded" required>
+        </div>
+        <div class="mb-4">
+            <label class="block text-gray-300 mb-2">Location</label>
+            <input type="text" name="location" value="{{ advocate.location }}" class="w-full p-2 rounded" required>
+        </div>
+        <div class="mb-4">
+            <label class="block text-gray-300 mb-2">Experience (years)</label>
+            <input type="number" name="experience_years" value="{{ advocate.experience_years }}" class="w-full p-2 rounded" required>
+        </div>
+        <div class="mb-4">
+            <label class="block text-gray-300 mb-2">Consultation Fee</label>
+            <input type="number" name="consultation_fee" value="{{ advocate.consultation_fee }}" class="w-full p-2 rounded" required>
+        </div>
+        <button type="submit" class="bg-[#10b981] text-white px-4 py-2 rounded">Update Profile</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - LegalMate{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[70vh] py-10 px-4">
+    
+    <!-- Profile Card Container -->
+    <div class="bg-[#161b22] p-8 md:p-10 rounded-xl shadow-2xl max-w-lg w-full border border-[#30363d]">
+        <h2 class="text-3xl font-bold text-[#3b82f6] mb-6 text-center border-b border-[#3b82f6]/50 pb-3">
+            My Profile
+        </h2>
+        
+        {% if user %}
+        <form method="POST" action="{{ url_for('profile') }}" class="space-y-6">
+            
+            <!-- Profile Picture -->
+            <div class="flex justify-center mb-6">
+                <div class="relative">
+                    <div class="w-24 h-24 bg-[#3b82f6] rounded-full flex items-center justify-center text-3xl font-bold text-white">
+                        {{ user.name[0] if user.name else 'U' }}
+                    </div>
+                    <button type="button" class="absolute bottom-0 right-0 bg-[#10b981] text-white p-2 rounded-full text-xs">
+                        ✏️
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Full Name -->
+            <div class="form-group">
+                <label for="name" class="block text-lg font-medium text-gray-300 mb-2">Full Name</label>
+                <input type="text" id="name" name="name" value="{{ user.name }}" required
+                       class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+            </div>
+            
+            <!-- Email (Disabled) -->
+            <div class="form-group">
+                <label for="email" class="block text-lg font-medium text-gray-300 mb-2">Email Address</label>
+                <input type="email" id="email" name="email" value="{{ user.email }}" disabled
+                       class="w-full p-3 border border-[#30363d] bg-[#1e293b] text-gray-500 rounded-lg cursor-not-allowed">
+                <p class="text-xs text-gray-500 mt-1">Email cannot be changed</p>
+            </div>
+
+            <!-- Phone Number -->
+            <div class="form-group">
+                <label for="phone" class="block text-lg font-medium text-gray-300 mb-2">Phone Number (Optional)</label>
+                <input type="tel" id="phone" name="phone" value="{{ user.phone or '' }}" 
+                       placeholder="+91 1234567890"
+                       class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+            </div>
+
+            <!-- Password Change Section -->
+            <div class="border-t border-[#30363d] pt-6 mt-6">
+                <h3 class="text-xl font-semibold text-[#10b981] mb-4">
+                    Change Password
+                </h3>
+                
+                <div class="form-group">
+                    <label for="current_password" class="block text-md font-medium text-gray-300 mb-2">Current Password</label>
+                    <input type="password" id="current_password" name="current_password" placeholder="Enter current password"
+                           class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+                </div>
+
+                <div class="form-group">
+                    <label for="new_password" class="block text-md font-medium text-gray-300 mb-2">New Password</label>
+                    <input type="password" id="new_password" name="new_password" placeholder="Enter new password (min 6 characters)"
+                           class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password" class="block text-md font-medium text-gray-300 mb-2">Confirm New Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm new password"
+                           class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" 
+                    class="w-full bg-[#10b981] hover:bg-green-700 text-white font-bold py-3 rounded-lg text-xl transition duration-300 transform hover:scale-[1.01] shadow-lg shadow-[#10b981]/30 mt-6">
+                Update Profile
+            </button>
+        </form>
+        {% else %}
+            <div class="text-center p-4 bg-red-900/20 rounded-lg border border-red-900">
+                <p class="text-red-400">Error: Could not load user profile data.</p>
+                <a href="{{ url_for('user_dashboard') }}" class="text-red-300 hover:text-red-200 underline mt-2 inline-block">
+                    Return to Dashboard
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        const newPassword = document.getElementById('new_password');
+        const confirmPassword = document.getElementById('confirm_password');
+
+        form.addEventListener('submit', function(e) {
+            if (newPassword.value || confirmPassword.value) {
+                // If changing password, validate
+                if (newPassword.value.length < 6) {
+                    alert('New password must be at least 6 characters long');
+                    e.preventDefault();
+                    return;
+                }
+
+                if (newPassword.value !== confirmPassword.value) {
+                    alert('New passwords do not match');
+                    e.preventDefault();
+                    return;
+                }
+
+                if (!document.getElementById('current_password').value) {
+                    alert('Please enter your current password to change it');
+                    e.preventDefault();
+                    return;
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

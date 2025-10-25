@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Legal Chatbot - LegalMate{% endblock %}
+
+{% block content %}
+<div class="flex h-screen">
+    <!-- Sidebar: Chat History -->
+    <div class="w-1/4 bg-[#161b22] p-4 border-r border-[#30363d]">
+        <button id="new-session" class="mb-4 px-4 py-2 bg-blue-600 text-white rounded w-full">+ New Chat</button>
+        <input type="text" id="search-box" placeholder="Search chats..." class="w-full mb-4 p-2 rounded bg-[#0d1117] text-white border border-[#30363d]">
+        <ul id="chat-sessions" class="overflow-y-auto h-[80vh]"></ul>
+    </div>
+    <!-- Main Chat Panel -->
+    <div class="flex-1 flex flex-col">
+        <div id="chat-window" class="flex-1 overflow-y-auto p-6"></div>
+        <form id="chat-form" class="flex p-4 border-t border-[#30363d]">
+            <input type="text" id="chat-input" class="flex-1 p-2 rounded bg-[#0d1117] text-white border border-[#30363d]" placeholder="Type your message..." autocomplete="off">
+            <button type="submit" class="ml-2 px-4 py-2 bg-blue-600 text-white rounded">Send</button>
+        </form>
+    </div>
+</div>
+<script>
+let currentSessionId = null;
+
+// Load chat sessions
+function loadSessions() {
+    fetch('/api/chat/sessions')
+        .then(res => res.json())
+        .then(data => {
+            const ul = document.getElementById('chat-sessions');
+            ul.innerHTML = '';
+            data.sessions.forEach(session => {
+                const li = document.createElement('li');
+                li.textContent = session.title;
+                li.className = "cursor-pointer p-2 hover:bg-[#21262d] rounded";
+                li.onclick = () => selectSession(session.id);
+                ul.appendChild(li);
+            });
+            // Auto-select first session
+            if (data.sessions.length > 0 && !currentSessionId) {
+                selectSession(data.sessions[0].id);
+            }
+        });
+}
+
+// Select a chat session and load its messages
+function selectSession(sessionId) {
+    currentSessionId = sessionId;
+    fetch(`/api/chat/sessions/${sessionId}/messages`)
+        .then(res => res.json())
+        .then(data => {
+            const win = document.getElementById('chat-window');
+            win.innerHTML = '';
+            data.messages.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = "mb-4 flex " + (msg.role === 'user' ? 'justify-end' : 'justify-start');
+                const bubble = document.createElement('div');
+                bubble.className = "max-w-[70%] p-3 rounded-lg " +
+                    (msg.role === 'user'
+                        ? "bg-[#3b82f6] text-white rounded-tr-none"
+                        : "bg-[#1e293b] text-white rounded-tl-none");
+                bubble.textContent = msg.content;
+                div.appendChild(bubble);
+                win.appendChild(div);
+            });
+            win.scrollTop = win.scrollHeight;
+        });
+}
+
+// Send a message
+document.getElementById('chat-form').onsubmit = function(e) {
+    e.preventDefault();
+    const msg = document.getElementById('chat-input').value.trim();
+    if (!msg || !currentSessionId) return;
+    // Show user message instantly
+    const win = document.getElementById('chat-window');
+    const userDiv = document.createElement('div');
+    userDiv.className = "mb-4 flex justify-end";
+    const userBubble = document.createElement('div');
+    userBubble.className = "max-w-[70%] p-3 rounded-lg bg-[#3b82f6] text-white rounded-tr-none";
+    userBubble.textContent = msg;
+    userDiv.appendChild(userBubble);
+    win.appendChild(userDiv);
+    win.scrollTop = win.scrollHeight;
+    document.getElementById('chat-input').value = '';
+
+    // Show loading indicator
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'mb-4 flex justify-start';
+    loadingDiv.innerHTML = `
+        <div class="bg-[#1e293b] text-white p-3 rounded-lg rounded-tl-none flex items-center space-x-2">
+            <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+            <span>Thinking...</span>
+        </div>
+    `;
+    win.appendChild(loadingDiv);
+    win.scrollTop = win.scrollHeight;
+
+    fetch('/api/chat/send', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: msg, session_id: currentSessionId})
+    })
+    .then(res => res.json())
+    .then(data => {
+        win.removeChild(loadingDiv);
+        // Show bot response
+        const botDiv = document.createElement('div');
+        botDiv.className = "mb-4 flex justify-start";
+        const botBubble = document.createElement('div');
+        botBubble.className = "max-w-[70%] p-3 rounded-lg bg-[#1e293b] text-white rounded-tl-none";
+        botBubble.textContent = data.response;
+        botDiv.appendChild(botBubble);
+        win.appendChild(botDiv);
+        win.scrollTop = win.scrollHeight;
+    });
+};
+
+// Create new chat session
+document.getElementById('new-session').onclick = function() {
+    fetch('/api/chat/sessions', {method: 'POST'})
+        .then(res => res.json())
+        .then(data => {
+            currentSessionId = null;
+            loadSessions();
+            setTimeout(() => selectSession(data.session_id), 300);
+        });
+};
+
+// Search chat messages
+document.getElementById('search-box').oninput = function(e) {
+    const query = e.target.value;
+    if (!query) {
+        loadSessions();
+        if (currentSessionId) selectSession(currentSessionId);
+        return;
+    }
+    fetch('/api/chat/search?q=' + encodeURIComponent(query))
+        .then(res => res.json())
+        .then(data => {
+            const win = document.getElementById('chat-window');
+            win.innerHTML = '';
+            data.results.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = "mb-4 flex " + (msg.role === 'user' ? 'justify-end' : 'justify-start');
+                const bubble = document.createElement('div');
+                bubble.className = "max-w-[70%] p-3 rounded-lg " +
+                    (msg.role === 'user'
+                        ? "bg-[#3b82f6] text-white rounded-tr-none"
+                        : "bg-[#1e293b] text-white rounded-tl-none");
+                bubble.textContent = msg.content;
+                div.appendChild(bubble);
+                // Show session and timestamp
+                const meta = document.createElement('div');
+                meta.className = "text-xs text-gray-400 mt-2";
+                meta.textContent = `${msg.session_title} | ${msg.timestamp}`;
+                div.appendChild(meta);
+                win.appendChild(div);
+            });
+            win.scrollTop = win.scrollHeight;
+        });
+};
+
+// Initial load
+loadSessions();
+</script>
+{% endblock %}

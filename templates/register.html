@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}User Registration - LegalMate{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[70vh] py-10 px-4">
+    
+    <!-- Registration Card Container -->
+    <div class="bg-[#161b22] p-8 md:p-10 rounded-xl shadow-2xl max-w-lg w-full border border-[#30363d]">
+        <h2 class="text-3xl font-bold text-[#3b82f6] mb-6 text-center border-b border-[#3b82f6]/50 pb-3">
+            Create User Account
+        </h2>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="p-3 mb-4 rounded-lg text-sm font-medium 
+                        {% if category == 'error' %} bg-red-900/50 text-red-300 border border-red-600
+                        {% elif category == 'success' %} bg-green-900/50 text-green-300 border border-green-600
+                        {% else %} bg-blue-900/50 text-blue-300 border border-blue-600 {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST" action="{{ url_for('register') }}" class="space-y-6" id="registration-form">
+            <!-- Full Name -->
+            <div class="form-group">
+                <label for="name" class="block text-lg font-medium text-gray-300 mb-2">Full Name</label>
+                <input type="text" id="name" name="name" required placeholder="Enter your full name"
+                       class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+            </div>
+
+            <!-- Email Address -->
+            <div class="form-group">
+                <label for="email" class="block text-lg font-medium text-gray-300 mb-2">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="Enter email address"
+                       class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+            </div>
+            
+            <!-- Password -->
+            <div class="form-group">
+                <label for="password" class="block text-lg font-medium text-gray-300 mb-2">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Create a password (min 6 characters)"
+                       class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+                <div class="password-strength mt-2 hidden">
+                    <div class="flex space-x-1 mb-1">
+                        <div class="h-1 flex-1 bg-gray-600 rounded strength-bar"></div>
+                        <div class="h-1 flex-1 bg-gray-600 rounded strength-bar"></div>
+                        <div class="h-1 flex-1 bg-gray-600 rounded strength-bar"></div>
+                    </div>
+                    <p class="text-xs strength-text"></p>
+                </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+                <label for="confirm_password" class="block text-lg font-medium text-gray-300 mb-2">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" required placeholder="Confirm your password"
+                       class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+                <p class="text-xs text-gray-500 mt-1 confirmation-message"></p>
+            </div>
+
+            <!-- Phone Number (Required - 10 digits) -->
+            <div class="form-group">
+                <label for="phone" class="block text-lg font-medium text-gray-300 mb-2">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter 10-digit mobile number"
+                       maxlength="10" minlength="10" required
+                       title="Please enter a valid 10-digit mobile number"
+                       class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+            </div>
+
+            <!-- Terms Agreement -->
+            <div class="flex items-start space-x-3">
+                <input type="checkbox" id="terms" name="terms" required 
+                       class="mt-1 w-4 h-4 text-[#3b82f6] bg-[#0d1117] border-[#30363d] rounded focus:ring-[#3b82f6] focus:ring-2">
+                <label for="terms" class="text-sm text-gray-400">
+                    I agree to the <a href="#" class="text-[#3b82f6] hover:underline">Terms of Service</a> and <a href="#" class="text-[#3b82f6] hover:underline">Privacy Policy</a>
+                </label>
+            </div>
+            
+            <!-- Submit Button -->
+            <button type="submit" 
+                    class="w-full bg-[#3b82f6] hover:bg-blue-700 text-white font-bold py-3 rounded-lg text-xl transition duration-300 transform hover:scale-[1.01] shadow-lg shadow-[#3b82f6]/30 mt-6">
+                Create User Account
+            </button>
+        </form>
+        
+        <!-- Login Link -->
+        <div class="text-center text-gray-400 mt-6 pt-4 border-t border-[#30363d]">
+            Already have an account? 
+            <a href="{{ url_for('login') }}" class="text-[#3b82f6] hover:text-blue-400 font-semibold transition duration-200">Login here</a>
+        </div>
+        
+        <!-- Advocate Link -->
+        <div class="text-center text-gray-300 font-bold mt-4 p-3 bg-[#10b981]/10 rounded-lg border border-[#10b981]/30">
+            Are you an Advocate? 
+            <a href="{{ url_for('advocate_register') }}" class="text-[#10b981] hover:text-green-400 underline transition duration-200">Register as Advocate</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirm_password');
+        const strengthBars = document.querySelectorAll('.strength-bar');
+        const strengthText = document.querySelector('.strength-text');
+        const passwordStrength = document.querySelector('.password-strength');
+        const confirmationMessage = document.querySelector('.confirmation-message');
+        const phoneInput = document.getElementById('phone');
+
+        // ✅ Phone number validation popup
+        phoneInput.addEventListener('input', function () {
+            const phoneValue = phoneInput.value.trim();
+
+            // Allow only numbers
+            if (!/^\d*$/.test(phoneValue)) {
+                alert("Please enter numbers only for the phone number.");
+                phoneInput.value = phoneValue.replace(/\D/g, '');
+                return;
+            }
+
+            // Limit to 10 digits
+            if (phoneValue.length > 10) {
+                alert("Phone number must be exactly 10 digits.");
+                phoneInput.value = phoneValue.slice(0, 10);
+            }
+        });
+
+        // ✅ Prevent form submission if invalid phone number
+        document.getElementById('registration-form').addEventListener('submit', function (e) {
+            const phone = phoneInput.value.trim();
+            if (!/^\d{10}$/.test(phone)) {
+                alert("Please enter a valid 10-digit phone number.");
+                e.preventDefault();
+                return;
+            }
+
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters long');
+                e.preventDefault();
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                e.preventDefault();
+                return;
+            }
+            
+            if (!document.getElementById('terms').checked) {
+                alert('Please agree to the Terms of Service and Privacy Policy');
+                e.preventDefault();
+                return;
+            }
+        });
+
+        // Password strength and confirmation checks
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            if (password.length >= 6) strength++;
+            if (password.match(/[a-z]+/)) strength++;
+            if (password.match(/[A-Z]+/)) strength++;
+            if (password.match(/[0-9]+/)) strength++;
+            if (password.match(/[!@#$%^&*(),.?":{}|<>]+/)) strength++;
+            return Math.min(strength, 3);
+        }
+
+        function updatePasswordStrength() {
+            const password = passwordInput.value;
+            const strength = checkPasswordStrength(password);
+            
+            passwordStrength.classList.remove('hidden');
+            
+            strengthBars.forEach((bar, index) => {
+                bar.className = `h-1 flex-1 rounded strength-bar ${index < strength ? 
+                    (strength === 1 ? 'bg-red-500' : strength === 2 ? 'bg-yellow-500' : 'bg-green-500') : 
+                    'bg-gray-600'}`;
+            });
+
+            const messages = ['Very Weak', 'Weak', 'Good', 'Strong'];
+            const colors = ['text-red-500', 'text-red-500', 'text-yellow-500', 'text-green-500'];
+            strengthText.textContent = messages[strength];
+            strengthText.className = `text-xs ${colors[strength]}`;
+        }
+
+        function checkPasswordMatch() {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            
+            if (confirmPassword === '') {
+                confirmationMessage.textContent = '';
+                return;
+            }
+            
+            if (password === confirmPassword) {
+                confirmationMessage.textContent = '✓ Passwords match';
+                confirmationMessage.className = 'text-xs text-green-500 mt-1 confirmation-message';
+            } else {
+                confirmationMessage.textContent = '✗ Passwords do not match';
+                confirmationMessage.className = 'text-xs text-red-500 mt-1 confirmation-message';
+            }
+        }
+
+        passwordInput.addEventListener('input', updatePasswordStrength);
+        confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+    });
+</script>
+{% endblock %}

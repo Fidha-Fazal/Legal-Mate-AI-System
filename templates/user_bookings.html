@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings - LegalMate{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <h1 class="text-3xl font-bold text-white mb-6 border-b border-[#30363d] pb-2">My Bookings</h1>
+
+    {% if bookings and bookings|length > 0 %}
+    <div class="overflow-x-auto">
+        <table class="min-w-full bg-[#161b22] rounded-xl shadow-lg border border-[#30363d]">
+            <thead>
+                <tr class="bg-[#21262d] text-gray-300">
+                    <th class="py-3 px-4 text-left">Advocate</th>
+                    <th class="py-3 px-4 text-left">Date</th>
+                    <th class="py-3 px-4 text-left">Time</th>
+                    <th class="py-3 px-4 text-left">Status</th>
+                    <th class="py-3 px-4 text-left">Case Details</th>
+                    <th class="py-3 px-4 text-left">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr class="border-b border-[#30363d] hover:bg-[#23272e] transition">
+                    <td class="py-3 px-4 font-semibold text-blue-400">{{ booking.advocate_name }}</td>
+                    <td class="py-3 px-4">{{ booking.date }}</td>
+                    <td class="py-3 px-4">{{ booking.time }}</td>
+                    <td class="py-3 px-4">
+                        {% if booking.status == 'pending' %}
+                            <span class="px-3 py-1 bg-yellow-600/30 text-yellow-400 rounded-full text-xs font-bold">Pending</span>
+                        {% elif booking.status == 'confirmed' %}
+                            <span class="px-3 py-1 bg-green-600/30 text-green-400 rounded-full text-xs font-bold">Confirmed</span>
+                        {% elif booking.status == 'paid' %}
+                            <span class="px-3 py-1 bg-blue-600/30 text-blue-400 rounded-full text-xs font-bold">Paid</span>
+                        {% elif booking.status == 'rejected' %}
+                            <span class="px-3 py-1 bg-red-600/30 text-red-400 rounded-full text-xs font-bold">Rejected</span>
+                        {% else %}
+                            <span class="px-3 py-1 bg-gray-600/30 text-gray-400 rounded-full text-xs font-bold">{{ booking.status|capitalize }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 px-4 text-gray-300">{{ booking.case_details or '-' }}</td>
+                    <td class="py-3 px-4">
+                        {% if booking.status == 'confirmed' %}
+                            <a href="{{ url_for('payment', booking_id=booking.booking_id) }}"
+                               class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-bold transition">
+                                Pay Now
+                            </a>
+                        {% elif booking.status == 'paid' %}
+                            <span class="px-4 py-2 bg-gray-600 text-white rounded-lg text-sm font-bold">Paid</span>
+                            {% if not booking.has_review %}
+                                <a href="{{ url_for('leave_review', booking_id=booking.booking_id) }}"
+                                   class="ml-2 px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg text-sm font-bold transition">
+                                    Leave Review
+                                </a>
+                            {% else %}
+                                <span class="ml-2 px-4 py-2 bg-blue-700 text-white rounded-lg text-sm font-bold">Reviewed</span>
+                            {% endif %}
+                        {% elif booking.status == 'pending' %}
+                            <span class="px-4 py-2 bg-yellow-600 text-white rounded-lg text-sm font-bold">Awaiting Confirmation</span>
+                        {% elif booking.status == 'rejected' %}
+                            <span class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-bold">Rejected</span>
+                        {% else %}
+                            <span class="px-4 py-2 bg-gray-600 text-white rounded-lg text-sm font-bold">{{ booking.status|capitalize }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-16 text-gray-400">
+        <h2 class="text-2xl font-bold mb-4">No bookings found</h2>
+        <p class="mb-6">You have not booked any appointments yet.</p>
+        <a href="{{ url_for('advocates_list') }}"
+           class="inline-block px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold transition">
+            Book an Advocate
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

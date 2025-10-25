@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Book {{ advocate.name }} - LegalMate{% endblock %}
+
+{% block content %}
+<div class="flex justify-center py-10">
+    <!-- Booking Card -->
+    <div class="bg-[#161b22] p-8 md:p-10 rounded-xl shadow-2xl w-full max-w-xl border border-[#10b981]/50">
+        
+        <h2 class="text-3xl font-bold text-center mb-2 text-white border-b border-[#30363d] pb-4">
+            Book Appointment
+        </h2>
+        <p class="text-lg text-center text-gray-300 mb-6">
+            {{ advocate.name }} | Specializing in: <span class="text-[#10b981] font-semibold">{{ advocate.specialization }}</span>
+        </p>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6 space-y-2">
+                {% for category, message in messages %}
+                    <div class="p-3 rounded-lg text-sm font-medium 
+                        {% if category == 'error' %}bg-red-900/50 text-red-300 border border-red-600
+                        {% else %}bg-green-900/50 text-green-300 border border-green-600{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Advocate Info -->
+        <div class="bg-[#0d1117] p-4 rounded-lg border border-[#30363d] mb-6">
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 bg-[#10b981] rounded-full flex items-center justify-center text-white font-bold text-lg">
+                    {{ advocate.name[0] }}
+                </div>
+                <div>
+                    <h3 class="text-white font-semibold">{{ advocate.name }}</h3>
+                    <p class="text-gray-400 text-sm">{{ advocate.location }}</p>
+                    <p class="text-[#10b981] text-sm">Experience: {{ advocate.experience }} years</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Details and Form -->
+        <div class="space-y-6">
+            <form method="POST" action="{{ url_for('book_advocate', advocate_id=advocate_id) }}" id="booking-form">
+                
+                <!-- Case Summary -->
+                <div>
+                    <label for="case_summary" class="block text-sm font-medium text-gray-300 mb-1">Case Summary (Optional):</label>
+                    <textarea id="case_summary" name="case_summary" rows="3" 
+                              placeholder="Briefly describe your legal issue..."
+                              class="w-full p-3 rounded-lg bg-[#0d1117] text-gray-200 border border-[#30363d] focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-150"></textarea>
+                    <p class="text-xs text-gray-500 mt-1">This helps the advocate prepare for your consultation</p>
+                </div>
+
+                <!-- Preferred Date -->
+                <div>
+                    <label for="date" class="block text-sm font-medium text-gray-300 mb-1">Preferred Date:</label>
+                    <input type="date" id="date" name="date" required 
+                           min="{{ today }}" 
+                           class="w-full p-3 rounded-lg bg-[#0d1117] text-gray-200 border border-[#30363d] focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-150">
+                </div>
+
+                <!-- Preferred Time -->
+                <div>
+                    <label for="time" class="block text-sm font-medium text-gray-300 mb-1">Preferred Time:</label>
+                    <select id="time" name="time" required 
+                            class="w-full p-3 rounded-lg bg-[#0d1117] text-gray-200 border border-[#30363d] focus:ring-[#3b82f6] focus:border-[#3b82f6] appearance-none transition duration-150">
+                        <option value="" disabled selected class="bg-gray-800 text-gray-500">Select Time Slot</option>
+                        <option value="09:00">09:00 AM - 60 min session</option>
+                        <option value="10:30">10:30 AM - 60 min session</option>
+                        <option value="14:00">02:00 PM - 60 min session</option>
+                        <option value="15:30">03:30 PM - 60 min session</option>
+                        <option value="16:30">04:30 PM - 60 min session</option>
+                    </select>
+                </div>
+
+                <!-- Consultation Fee -->
+                <div class="bg-[#1e293b] p-4 rounded-lg border border-[#10b981]/30">
+    <div class="flex justify-between items-center">
+        <span class="text-gray-300">Consultation Fee:</span>
+        <span class="text-2xl font-bold text-[#10b981]">₹{{ advocate.consultation_fee }}</span>
+    </div>
+    <p class="text-xs text-gray-500 mt-1">Payment will be required after booking confirmation</p>
+</div>
+                
+                <!-- Submit Button -->
+                <button type="submit" 
+                        class="w-full bg-[#10b981] hover:bg-green-700 text-white font-semibold py-3 rounded-lg transition duration-200 ease-in-out transform hover:scale-[1.005] focus:outline-none focus:ring-4 focus:ring-[#10b981] focus:ring-opacity-50 mt-6 flex items-center justify-center space-x-2">
+                    <span>Request Booking</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Cancellation Policy -->
+        <div class="mt-6 p-4 bg-[#1e293b] rounded-lg border border-[#30363d]">
+            <h4 class="text-sm font-semibold text-white mb-2">Cancellation Policy</h4>
+            <p class="text-xs text-gray-400">
+                Free cancellation up to 24 hours before the appointment. Late cancellations may incur a fee.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').min = today;
+
+        // Set default date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('date').value = tomorrow.toISOString().split('T')[0];
+
+        // Form validation
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            const selectedDate = new Date(document.getElementById('date').value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (selectedDate < today) {
+                alert('Please select a future date');
+                e.preventDefault();
+                return;
+            }
+
+            if (!document.getElementById('time').value) {
+                alert('Please select a time slot');
+                e.preventDefault();
+                return;
+            }
+        });
+    });
+</script>
+{% endblock %}

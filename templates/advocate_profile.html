@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}{{ advocate.name }}'s Profile{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    
+    <!-- Advocate Header and Summary -->
+    <div class="bg-[#161b22] p-8 rounded-xl shadow-lg border border-[#30363d] mb-10">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-[#30363d] pb-6 mb-6">
+            <div class="flex items-center">
+                <!-- Profile Placeholder Image/Icon -->
+                <div class="w-20 h-20 bg-green-700 rounded-full flex items-center justify-center text-4xl font-bold text-white mr-4 shadow-lg">
+                    {{ advocate.name[0] }}
+                </div>
+                <div>
+                    <h1 class="text-4xl font-extrabold text-white mb-1">
+                        {{ advocate.name }}
+                    </h1>
+                    <p class="text-lg font-semibold text-green-400">
+                        Specializing in: {{ advocate.specialization }}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Edit Profile Button (Visible only to the advocate themselves) -->
+            {% if 'advocate_id' in session and advocate.id == session['advocate_id'] %}
+                <a href="{{ url_for('edit_advocate_profile') }}" 
+                   class="mt-4 md:mt-0 bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition duration-200 shadow-md">
+                    Edit My Profile
+                </a>
+            {% endif %}
+        </div>
+        
+        <!-- Contact Details -->
+        <div class="text-gray-400 text-sm md:text-base space-y-2">
+            <p>Email: <span class="text-white">{{ advocate.username }}</span></p>
+            <p>Location: <span class="text-white">{{ advocate.location }}</span></p>
+            <p>Experience: <span class="text-white">{{ advocate.experience }} Years</span></p>
+        </div>
+    </div>
+
+    <!-- Main Content: Bio and Reviews -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Column 1: About and Booking -->
+        <div class="lg:col-span-2">
+            
+            <!-- About Section -->
+            <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d] mb-8">
+                <h3 class="text-2xl font-bold text-white border-b border-[#30363d] pb-3 mb-4">About {{ advocate.name }}</h3>
+                <p class="text-gray-300 leading-relaxed">
+                    {{ advocate.bio or 'This advocate has not provided a comprehensive biography yet. Please check back later for more details.' }}
+                </p>
+            </div>
+
+            <a href="{{ url_for('edit_advocate_profile') }}" class="btn btn-primary">Edit Profile</a>
+            <!-- Booking Section -->
+            <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d]">
+                <h3 class="text-2xl font-bold text-white border-b border-[#30363d] pb-3 mb-4">Book Consultation</h3>
+                
+                {% if 'user_id' in session %}
+                    <!-- Booking Button -->
+                    <a href="{{ url_for('book_advocate', advocate_id=advocate.id) }}" 
+                        class="inline-block bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg 
+                                transition duration-200 ease-in-out transform hover:scale-[1.01] shadow-xl shadow-green-600/30">
+                        Book an Appointment Now
+                    </a>
+                {% else %}
+                    <!-- Log In Prompt -->
+                    <p class="text-gray-400">
+                        <a href="{{ url_for('login') }}" class="text-[#3b82f6] hover:text-green-400 font-bold underline">Log in</a> to book a consultation with this advocate.
+                    </p>
+                {% endif %}
+            </div>
+
+        </div>
+        
+        <!-- Column 2: Reviews & Ratings -->
+        <div class="lg:col-span-1">
+            <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d]">
+                <h3 class="text-2xl font-bold text-white mb-4">Reviews & Ratings ({{ reviews|length if reviews else 0 }})</h3> 
+                
+                {% if reviews %}
+                    <div class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                        {% for review in reviews %}
+                            <div class="border-b border-[#30363d] pb-3 last:border-b-0">
+                                <div class="flex justify-between items-center mb-1">
+                                    <strong class="text-white">{{ review.user_name or 'Anonymous User' }}</strong>
+                                    <!-- Star Rating Display -->
+                                    <span class="text-yellow-500 text-lg">
+                                        {% for i in range(review.rating) %}
+                                            ⭐
+                                        {% endfor %}
+                                    </span>
+                                </div>
+                                <p class="text-gray-300 italic text-sm mb-1">"{{ review.review }}"</p>
+                                <span class="text-xs text-gray-500 block text-right">
+                                    Reviewed on {{ review.timestamp.split(' ')[0] if review.timestamp else "N/A" }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray-400 text-center py-4">Be the first to leave a review!</p>
+                {% endif %}
+                
+                {% if 'user_id' in session %}
+                    <p class="text-xs text-gray-500 mt-6 text-center">
+                        Review link is available on your "My Bookings" page after the consultation is completed.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Login - LegalMate{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[70vh] py-10 px-4">
+    
+    <!-- Login Card -->
+    <div class="bg-[#161b22] p-8 md:p-10 rounded-xl shadow-2xl max-w-md w-full border border-[#30363d]">
+        <h2 class="text-3xl font-bold text-[#3b82f6] mb-6 text-center">Account Login</h2>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="p-3 mb-4 rounded-lg text-sm font-medium 
+                        {% if category == 'error' %} bg-red-900 border border-red-700 text-red-200
+                        {% elif category == 'success' %} bg-green-900 border border-green-700 text-green-200
+                        {% else %} bg-blue-900 border border-blue-700 text-blue-200
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form action="{{ url_for('login') }}" method="post" class="space-y-6" id="login-form">
+            
+            <!-- Username (Email) -->
+            <div class="form-group">
+                <label for="username" class="block text-lg font-medium text-gray-300 mb-2">Email Address</label>
+                <input type="email" id="username" name="username" required 
+                       placeholder="Enter your email address"
+                       class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+            </div>
+            
+            <!-- Password -->
+            <div class="form-group">
+                <label for="password" class="block text-lg font-medium text-gray-300 mb-2">Password</label>
+                <input type="password" id="password" name="password" required 
+                       placeholder="Enter your password"
+                       class="w-full p-3 border border-[#30363d] bg-[#0d1117] text-white rounded-lg focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-200">
+            </div>
+            
+            <!-- Role Selection -->
+            <div class="form-group">
+                <label for="login_as" class="block text-lg font-medium text-gray-300 mb-2">Login as</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <label class="flex items-center justify-center p-3 border border-[#30363d] rounded-lg cursor-pointer hover:bg-[#1e293b] transition duration-200 has-[:checked]:border-[#3b82f6] has-[:checked]:bg-[#3b82f6]/10">
+                        <input type="radio" name="login_as" value="user" class="hidden" checked>
+                        <span class="text-gray-300 has-[:checked]:text-[#3b82f6]">👤 User</span>
+                    </label>
+                    <label class="flex items-center justify-center p-3 border border-[#30363d] rounded-lg cursor-pointer hover:bg-[#1e293b] transition duration-200 has-[:checked]:border-[#10b981] has-[:checked]:bg-[#10b981]/10">
+                        <input type="radio" name="login_as" value="advocate" class="hidden">
+                        <span class="text-gray-300 has-[:checked]:text-[#10b981]">⚖️ Advocate</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" 
+                    class="w-full bg-[#3b82f6] hover:bg-blue-700 text-white font-bold py-3 rounded-lg text-xl transition duration-300 transform hover:scale-[1.01] shadow-lg shadow-[#3b82f6]/30">
+                Sign In
+            </button>
+        </form> 
+        
+        <!-- Register Links -->
+        <div class="text-center mt-6 text-gray-400 space-y-2">
+            <div>
+                Don't have a user account? 
+                <a href="{{ url_for('register') }}" class="text-[#3b82f6] hover:text-blue-400 font-semibold transition duration-200">Register as User</a>
+            </div>
+            <div>
+                Are you an advocate? 
+                <a href="{{ url_for('advocate_register') }}" class="text-[#10b981] hover:text-green-400 font-semibold transition duration-200">Register as Advocate</a>
+            </div>
+        </div>
+
+        <!-- Admin Login Link -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('admin_login') }}" class="text-sm text-[#ef4444] hover:text-red-400 font-medium transition duration-200">
+                Admin Login Page
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleInputs = document.querySelectorAll('input[name="login_as"]');
+        
+        roleInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                // Update visual feedback for selected role
+                document.querySelectorAll('label').forEach(label => {
+                    label.classList.remove('border-[#3b82f6]', 'bg-[#3b82f6]/10');
+                    label.classList.remove('border-[#10b981]', 'bg-[#10b981]/10');
+                    label.classList.remove('border-[#ef4444]', 'bg-[#ef4444]/10');
+                });
+            });
+        });
+
+        // Add enter key submission
+        document.getElementById('login-form').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.submit();
+            }
+        });
+
+        // Auto-focus on email field
+        document.getElementById('username').focus();
+    });
+</script>
+{% endblock %}

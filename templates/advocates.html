@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Find Advocates - LegalMate{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-8 border-b border-[#30363d] pb-4">
+        <h1 class="text-4xl font-extrabold text-white">Browse Expert Advocates</h1>
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('user_dashboard') }}" class="text-[#3b82f6] hover:text-blue-400 transition duration-200 flex items-center space-x-2">
+                📊
+                <span>My Dashboard</span>
+            </a>
+        {% endif %}
+    </div>
+    
+    <!-- Filter and Search Bar -->
+    <div class="bg-[#161b22] p-6 rounded-xl shadow-lg mb-8 border border-[#30363d]">
+        <p class="text-gray-400 mb-4">Search by name or filter by legal specialization to find the right expert.</p>
+        
+        <form method="GET" action="{{ url_for('advocates_list') }}" class="flex flex-col md:flex-row gap-4">
+            <input type="text" name="search" placeholder="Search by name, location, or specialization" 
+                   value="{{ request.args.get('search', '') }}"
+                   class="flex-grow p-3 rounded-lg bg-[#0d1117] text-gray-200 border border-[#30363d] focus:ring-[#3b82f6] focus:border-[#3b82f6] transition duration-150">
+            
+            <select name="specialization" class="p-3 rounded-lg bg-[#0d1117] text-gray-200 border border-[#30363d] focus:ring-[#3b82f6] focus:border-[#3b82f6]">
+                <option value="">All Specializations</option>
+                <option value="Family Law">Family Law</option>
+                <option value="Criminal Law">Criminal Law</option>
+                <option value="Corporate Law">Corporate Law</option>
+                <option value="Real Estate">Real Estate</option>
+                <option value="Civil Litigation">Civil Litigation</option>
+            </select>
+            
+            <button type="submit" 
+                    class="w-full md:w-48 bg-[#3b82f6] hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition duration-200 ease-in-out transform hover:scale-[1.005]">
+                🔍 Search Advocates
+            </button>
+        </form>
+    </div>
+
+    <!-- Results Count -->
+    {% if advocates %}
+        <p class="text-gray-400 mb-4">Found {{ advocates|length }} advocate(s) matching your criteria</p>
+    {% endif %}
+
+    <!-- Advocate Listings -->
+    <div class="space-y-6">
+        {% if advocates %}
+            {% for advocate in advocates %}
+            <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d] flex flex-col md:flex-row justify-between items-start md:items-center transition duration-300 ease-in-out hover:bg-[#1f2631] hover:border-[#10b981]/30">
+                
+                <!-- Advocate Info -->
+                <div class="flex-grow mb-4 md:mb-0">
+                    <div class="flex items-center space-x-4 mb-3">
+                        <div class="w-12 h-12 bg-[#10b981] rounded-full flex items-center justify-center text-white font-bold text-lg">
+                            {{ advocate.name[0] if advocate.name else 'A' }}
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-[#3b82f6] mb-1">{{ advocate.name or 'Advocate Name' }}</h3>
+                            <p class="text-gray-300 text-lg">
+                                Specialization: <strong class="text-[#10b981]">{{ advocate.specialization or 'General Practice' }}</strong>
+                            </p>
+                        </div>
+                    </div>
+                    <p class="text-gray-500 flex items-center space-x-2">
+                        📍
+                        <span>Location: {{ advocate.location or 'N/A' }}</span>
+                    </p>
+                    <p class="text-gray-500 flex items-center space-x-2 mt-1">
+                        ⏳
+                        <span>Experience: {{ advocate.experience or '0' }} years</span>
+                    </p>
+                </div>
+                
+                <!-- Actions & Rating -->
+                <div class="flex flex-col items-start md:items-end space-y-3">
+                    <div class="flex items-center space-x-1 text-yellow-500 text-xl font-bold">
+                        <span>⭐ 4.5</span>
+                        <span class="text-base text-gray-400">(15 reviews)</span>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <a href="{{ url_for('advocate_profile', advocate_id=advocate.id) }}" 
+                           class="bg-[#10b981] hover:bg-green-700 text-white font-semibold py-2 px-5 rounded-lg transition duration-200 ease-in-out transform hover:scale-[1.05] shadow-md flex items-center space-x-2">
+                            👤 View Profile
+                        </a>
+                        {% if session.get('user_id') %}
+                        <a href="{{ url_for('book_advocate', advocate_id=advocate.id) }}" 
+                           class="bg-[#3b82f6] hover:bg-blue-700 text-white font-semibold py-2 px-5 rounded-lg transition duration-200 ease-in-out transform hover:scale-[1.05] shadow-md flex items-center space-x-2">
+                            📅 Book Now
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-12 bg-[#161b22] rounded-xl border border-[#30363d]">
+                <div class="text-6xl mb-4">🔍</div>
+                <p class="text-xl text-gray-400">No advocates found matching your current search criteria.</p>
+                <p class="text-gray-500 mt-2">Try broadening your search terms or check back later for new advocates.</p>
+                <a href="{{ url_for('advocates_list') }}" class="inline-block mt-4 text-[#3b82f6] hover:text-blue-400">
+                    Clear filters and view all advocates
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

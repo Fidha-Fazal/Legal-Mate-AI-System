@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Advocate Dashboard - LegalMate{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-7xl">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 border-b border-[#30363d] pb-4">
+        <div>
+            <h1 class="text-4xl font-extrabold text-white mb-2">Welcome, {{ advocate_name or 'Advocate' }}!</h1>
+            <p class="text-lg text-gray-400">Manage your consultations and client interactions</p>
+        </div>
+        <a href="{{ url_for('advocate_profile', advocate_id=session['advocate_id']) }}" 
+           class="px-4 py-2 text-[#3b82f6] font-semibold border border-[#3b82f6]/50 rounded-lg hover:bg-[#3b82f6]/10 transition duration-200">
+            Manage Profile
+        </a>
+    </div>
+
+    <!-- Stats Cards Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        
+        <!-- Total Bookings Card -->
+        <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d]">
+            <h3 class="text-lg font-medium text-gray-400 mb-4 flex items-center">
+                📊 Total Bookings
+            </h3>
+            <p class="text-5xl font-extrabold text-blue-400 leading-none">{{ bookings|length if bookings else 0 }}</p>
+            <p class="text-sm text-gray-500 mt-3">All time bookings</p>
+        </div>
+
+        <!-- Pending Bookings Card -->
+        <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d]">
+            <h3 class="text-lg font-medium text-gray-400 mb-4 flex items-center">
+                ⏳ Pending Bookings
+            </h3>
+            <p class="text-5xl font-extrabold text-yellow-400 leading-none">
+                {{ bookings|selectattr('status', 'equalto', 'pending')|list|length if bookings else 0 }}
+            </p>
+            <p class="text-sm text-gray-500 mt-3">Awaiting confirmation</p>
+        </div>
+
+        <!-- Rating Card -->
+        <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d]">
+            <h3 class="text-lg font-medium text-gray-400 mb-4 flex items-center">
+                ⭐ Average Rating
+            </h3>
+            <p class="text-5xl font-extrabold text-green-400 leading-none">{{ avg_rating }}</p>
+            <p class="text-sm text-gray-500 mt-3">Based on client reviews</p>
+        </div>
+    </div>
+
+    <!-- Bookings Section -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        <!-- Current Bookings -->
+        <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d]">
+            <h2 class="text-2xl font-bold text-white mb-4 border-b border-[#30363d] pb-2">Your Bookings</h2>
+            
+            {% if bookings %}
+            <div class="space-y-4">
+                {% for booking in bookings %}
+                <div class="bg-[#0d1117] p-4 rounded-lg border border-[#30363d]">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h4 class="text-lg font-semibold text-white">{{ booking.user_name }}</h4>
+                            <p class="text-sm text-gray-400">{{ booking.date }} at {{ booking.time }}</p>
+                            {% if booking.case_details %}
+                            <p class="text-sm text-gray-500 mt-1">{{ booking.case_details|truncate(100) }}</p>
+                            {% endif %}
+                        </div>
+                        <span class="text-sm px-3 py-1 rounded-full font-medium 
+                            {% if booking.status == 'confirmed' %}bg-green-900/50 text-green-400
+                            {% elif booking.status == 'pending' %}bg-yellow-900/50 text-yellow-400
+                            {% elif booking.status == 'paid' %}bg-blue-900/50 text-blue-400
+                            {% elif booking.status == 'rejected' %}bg-red-900/50 text-red-400
+                            {% else %}bg-gray-900/50 text-gray-400{% endif %}">
+                            {{ booking.status|title }}
+                        </span>
+                    </div>
+                    
+                    {% if booking.status == 'pending' %}
+                    <div class="flex space-x-2 mt-3">
+                        <form method="POST" action="{{ url_for('confirm_booking') }}" class="flex-1">
+                            <input type="hidden" name="booking_id" value="{{ booking.id }}">
+                            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded text-sm font-medium transition duration-200">
+                                Confirm
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('reject_booking') }}" class="flex-1">
+                            <input type="hidden" name="booking_id" value="{{ booking.id }}">
+                            <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded text-sm font-medium transition duration-200">
+                                Reject
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8 text-gray-500">
+                <p class="text-lg">No bookings yet.</p>
+                <p class="mt-2">Your upcoming bookings will appear here.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d]">
+            <h2 class="text-2xl font-bold text-white mb-4 border-b border-[#30363d] pb-2">Quick Actions</h2>
+            
+            <div class="space-y-4">
+                <a href="{{ url_for('advocate_profile', advocate_id=session['advocate_id']) }}" 
+                   class="flex items-center justify-between p-4 bg-[#0d1117] hover:bg-[#161b22] rounded-lg border border-[#30363d] transition duration-200 group">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl">👤</span>
+                        <div>
+                            <h4 class="font-semibold text-white">Update Profile</h4>
+                            <p class="text-sm text-gray-400">Edit your specialization and details</p>
+                        </div>
+                    </div>
+                    <span class="text-gray-400 group-hover:text-white">→</span>
+                </a>
+
+                <a href="{{ url_for('edit_advocate_profile') }}" class="btn btn-primary">Edit Profile</a>
+
+                <a href="{{ url_for('advocates_list') }}" 
+                   class="flex items-center justify-between p-4 bg-[#0d1117] hover:bg-[#161b22] rounded-lg border border-[#30363d] transition duration-200 group">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl">👥</span>
+                        <div>
+                            <h4 class="font-semibold text-white">Browse Advocates</h4>
+                            <p class="text-sm text-gray-400">See other legal professionals</p>
+                        </div>
+                    </div>
+                    <span class="text-gray-400 group-hover:text-white">→</span>
+                </a>
+
+                <!-- Stats Summary -->
+                <div class="mt-6 p-4 bg-[#0d1117] rounded-lg border border-[#30363d]">
+                    <h4 class="font-semibold text-white mb-3">Booking Summary</h4>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Pending:</span>
+                            <span class="text-yellow-400">{{ bookings|selectattr('status', 'equalto', 'pending')|list|length if bookings else 0 }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Confirmed:</span>
+                            <span class="text-green-400">{{ bookings|selectattr('status', 'equalto', 'confirmed')|list|length if bookings else 0 }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Paid:</span>
+                            <span class="text-blue-400">{{ bookings|selectattr('status', 'equalto', 'paid')|list|length if bookings else 0 }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Rejected:</span>
+                            <span class="text-red-400">{{ bookings|selectattr('status', 'equalto', 'rejected')|list|length if bookings else 0 }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

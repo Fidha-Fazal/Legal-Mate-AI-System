@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - LegalMate{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-10 min-h-[70vh]">
+    <!-- Welcome Header -->
+    <div class="bg-[#161b22] p-6 md:p-8 rounded-xl shadow-xl mb-10 border border-[#30363d]">
+        <h2 class="text-4xl font-extrabold text-white border-b border-[#3b82f6]/50 pb-3 mb-2">
+            Welcome, <span class="text-[#3b82f6]">{{ user_name or 'Valued User' }}</span>!
+        </h2>
+        <p class="text-lg text-gray-400">Your central hub for managing legal services and appointments.</p>
+    </div>
+
+    <!-- Dashboard Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- 1. Appointments Card -->
+        <div class="lg:col-span-2 bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d]">
+            <h3 class="text-2xl font-bold text-[#10b981] mb-4 border-b border-[#30363d] pb-2">Recent Appointments</h3>
+            
+            {% if appointments %}
+                <div class="space-y-4">
+                    {% for appt in appointments %}
+                        <div class="bg-[#0d1117] p-4 rounded-lg shadow-md flex justify-between items-center transition duration-200 hover:border-[#10b981] border border-transparent">
+                            <div>
+                                <p class="text-lg font-semibold text-white">{{ appt.advocate_name }}</p>
+                                <p class="text-sm text-gray-400">
+                                    <span class="text-yellow-500 font-medium">{{ appt.date }}</span> at <span class="text-yellow-500 font-medium">{{ appt.time }}</span>
+                                </p>
+                            </div>
+                            <span class="text-sm px-3 py-1 rounded-full font-medium 
+                                {% if appt.status == 'confirmed' %}bg-green-900/50 text-green-400
+                                {% elif appt.status == 'pending' %}bg-yellow-900/50 text-yellow-400
+                                {% elif appt.status == 'paid' %}bg-blue-900/50 text-blue-400
+                                {% elif appt.status == 'rejected' %}bg-red-900/50 text-red-400
+                                {% else %}bg-gray-900/50 text-gray-400{% endif %}">
+                                {{ appt.status|title }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-10 text-gray-500">
+                    <p class="text-xl">You have no upcoming appointments.</p>
+                    <p class="mt-2">Ready to book one? Check out our advocates!</p>
+                    <a href="{{ url_for('advocates_list') }}" class="inline-block mt-4 bg-[#10b981] hover:bg-green-700 text-white font-semibold px-6 py-2 rounded-lg transition duration-200">
+                        Find Advocates
+                    </a>
+                </div>
+            {% endif %}
+            
+            <a href="{{ url_for('user_bookings') }}" class="block mt-6 text-center bg-[#30363d] hover:bg-[#444c56] text-white font-semibold py-2 rounded-lg transition duration-200">
+                View All Bookings & History
+            </a>
+        </div>
+
+        <!-- 2. Quick Actions Card -->
+        <div class="lg:col-span-1 bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d] flex flex-col space-y-4">
+            <h3 class="text-2xl font-bold text-[#3b82f6] mb-4 border-b border-[#3b82f6]/50 pb-2">Quick Actions</h3>
+
+            <a href="{{ url_for('advocates_list') }}" 
+               class="bg-[#3b82f6] hover:bg-blue-700 text-white font-bold py-4 rounded-xl text-center transition duration-300 ease-in-out transform hover:scale-[1.03] shadow-lg flex items-center justify-center space-x-2">
+                👥
+                <span>Find New Advocate</span>
+            </a>
+
+            <a href="{{ url_for('chatbot_page') }}" 
+               class="bg-[#10b981] hover:bg-green-700 text-white font-bold py-4 rounded-xl text-center transition duration-300 ease-in-out transform hover:scale-[1.03] shadow-lg flex items-center justify-center space-x-2">
+                🤖
+                <span>Access Legal Chatbot</span>
+            </a>
+            
+            <a href="{{ url_for('profile') }}" 
+               class="bg-[#30363d] hover:bg-[#444c56] text-gray-200 font-bold py-4 rounded-xl text-center transition duration-300 ease-in-out transform hover:scale-[1.03] shadow-lg flex items-center justify-center space-x-2">
+                👤
+                <span>Update Profile Info</span>
+            </a>
+
+            <!-- Additional Actions -->
+            <a href="{{ url_for('user_bookings') }}" 
+               class="bg-[#10b981]/20 hover:bg-[#10b981]/30 text-[#10b981] font-bold py-4 rounded-xl text-center transition duration-300 ease-in-out transform hover:scale-[1.03] shadow-lg flex items-center justify-center space-x-2 border border-[#10b981]/30">
+                📋
+                <span>My Bookings</span>
+            </a>
+
+            <!-- Stats Summary -->
+            <div class="mt-4 p-4 bg-[#0d1117] rounded-lg border border-[#30363d]">
+                <h4 class="text-lg font-semibold text-white mb-2">Quick Stats</h4>
+                <div class="space-y-2 text-sm text-gray-400">
+                    <div class="flex justify-between">
+                        <span>Total Bookings:</span>
+                        <span class="text-white">{{ appointments|length if appointments else 0 }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Pending:</span>
+                        <span class="text-yellow-400">
+                            {{ appointments|selectattr('status', 'equalto', 'pending')|list|length if appointments else 0 }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Confirmed:</span>
+                        <span class="text-green-400">
+                            {{ appointments|selectattr('status', 'equalto', 'confirmed')|list|length if appointments else 0 }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <div class="mt-8 bg-[#161b22] p-6 rounded-xl shadow-lg border border-[#30363d]">
+        <h3 class="text-2xl font-bold text-[#3b82f6] mb-4 border-b border-[#30363d] pb-2">Recent Activity</h3>
+        <div class="text-center py-8 text-gray-500">
+            <p class="text-lg">Your recent activities will appear here.</p>
+            <p class="mt-2">Start by booking an advocate or chatting with our AI!</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

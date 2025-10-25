@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LegalMate{% endblock %}</title>
+    
+    <!-- Load Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configure Tailwind to use Inter font and define custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#3b82f6',
+                        'advocate-accent': '#10b981',
+                        'admin-accent': '#ef4444',
+                        'bg-dark': '#0d1117',
+                        'card-dark': '#161b22',
+                    },
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom styles -->
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding-top: 64px;
+        }
+    </style>
+    
+    {% block head_extras %}{% endblock %}
+</head>
+<body class="font-sans">
+    
+    <!-- Fixed Header/Navigation -->
+    <header class="fixed top-0 left-0 right-0 bg-[#161b22] border-b border-[#30363d] shadow-lg z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <!-- Logo/Title -->
+            <h1 class="text-3xl font-extrabold text-white">
+                <a href="{{ url_for('home') }}" class="hover:text-[#3b82f6] transition duration-200">LegalMate</a>
+            </h1>
+            
+            <!-- Navigation Links -->
+            <nav class="flex items-center space-x-6">
+                {% if session.get('user_id') %}
+                    <!-- User Navigation -->
+                    <a href="{{ url_for('user_dashboard') }}" class="text-gray-300 hover:text-[#3b82f6] font-medium transition duration-200">Dashboard</a>
+                    <a href="{{ url_for('advocates_list') }}" class="text-gray-300 hover:text-[#10b981] font-medium transition duration-200">Find Advocates</a>
+                    <a href="{{ url_for('chatbot_page') }}" class="text-gray-300 hover:text-[#3b82f6] font-medium transition duration-200">Chatbot</a>
+                    <a href="{{ url_for('user_bookings') }}" class="text-gray-300 hover:text-[#3b82f6] font-medium transition duration-200">My Bookings</a>
+                    <a href="{{ url_for('profile') }}" class="text-gray-300 hover:text-[#3b82f6] font-medium transition duration-200">Profile</a>
+                    <a href="{{ url_for('logout') }}" class="text-gray-300 hover:text-red-500 font-medium transition duration-200">Logout</a>
+                {% elif session.get('advocate_id') %}
+                    <!-- Advocate Navigation -->
+                    <a href="{{ url_for('advocate_dashboard') }}" class="text-gray-300 hover:text-[#10b981] font-medium transition duration-200">Dashboard</a>
+                    <a href="{{ url_for('advocate_profile', advocate_id=session['advocate_id']) }}" class="text-gray-300 hover:text-[#10b981] font-medium transition duration-200">My Profile</a>
+                    <a href="{{ url_for('logout') }}" class="text-gray-300 hover:text-red-500 font-medium transition duration-200">Logout</a>
+                {% elif session.get('admin_id') %}
+                    <!-- Admin Navigation -->
+                    <a href="{{ url_for('admin_dashboard') }}" class="text-gray-300 hover:text-[#ef4444] font-medium transition duration-200">Admin Dashboard</a>
+                    <a href="{{ url_for('admin_logout') }}" class="text-gray-300 hover:text-red-500 font-medium transition duration-200">Logout</a>
+                {% else %}
+                    <!-- Guest Navigation -->
+                    <a href="{{ url_for('home') }}" class="text-gray-300 hover:text-[#3b82f6] font-medium transition duration-200">Home</a>
+                    <a href="{{ url_for('advocates_list') }}" class="text-gray-300 hover:text-[#10b981] font-medium transition duration-200">Find Advocates</a>
+                    <a href="{{ url_for('login') }}" class="text-gray-300 hover:text-[#3b82f6] font-medium transition duration-200">Login</a>
+                    <a href="{{ url_for('register') }}" class="text-gray-300 hover:text-[#3b82f6] font-medium transition duration-200">Register</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="fixed top-16 right-4 z-50 space-y-2 max-w-sm">
+                {% for category, message in messages %}
+                    {% if category == 'error' or category == 'danger' %}
+                        <div class="p-4 rounded-lg text-sm font-semibold text-white shadow-xl opacity-95 bg-red-600">
+                            {{ message }}
+                        </div>
+                    {% elif category == 'success' %}
+                        <div class="p-4 rounded-lg text-sm font-semibold text-white shadow-xl opacity-95 bg-green-600">
+                            {{ message }}
+                        </div>
+                    {% else %}
+                        <div class="p-4 rounded-lg text-sm font-semibold text-white shadow-xl opacity-95 bg-blue-600">
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content Block -->
+    <main class="container mx-auto px-4 pb-8">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+</body>
+</html>
